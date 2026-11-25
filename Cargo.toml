@@ -1,7 +1,7 @@
 [package]
 name = "wmde-session"
 description = "The session manager for the WMDE desktop environment"
-version = "1.11.0"
+version = "1.12.0"
 license = "GPL-3.0-only"
 edition = "2024"
 rust-version = "1.93"
@@ -11,10 +11,12 @@ publish = false
 [dependencies]
 color-eyre = "0.6"
 futures-util = "0.3"
-cosmic-dbus-a11y = { git = "https://github.com/pop-os/dbus-settings-bindings" }
+a11y-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
+cosmic-login1-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings", optional = true }
+cosmic-comp-ipc = { git = "https://github.com/pop-os/cosmic-comp" }
 freedesktop-desktop-entry = { version = "0.8", optional = true }
 shell-words = { version = "1.1.1", optional = true }
-dirs = { version = "6.0.0", optional = true }
+dirs = { version = "7", optional = true }
 launch-pad = { git = "https://github.com/pop-os/launch-pad" }
 log-panics = { version = "2", features = ["with-backtrace"] }
 rustix = "1.1"
@@ -34,26 +36,31 @@ tokio = { version = "1", features = [
     "sync",
     "time",
 ] }
-zbus_systemd = { version = "0.26000.0", optional = true, features = [
+zbus_systemd = { version = "0.26201.0", optional = true, features = [
     "systemd1",
 ] }
-tokio-util = "0.7"
+tokio-util = { version = "0.7", features = ["compat"] }
 tracing = "0.1"
 tracing-journald = { version = "0.3", optional = true }
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-zbus = { version = "5.14.0", default-features = false, features = ["tokio"] }
-logind-zbus = { version = "5.3.2", optional = true }
+zbus = { version = "6.2.1", default-features = false, features = ["tokio"] }
 
 [features]
 systemd = ["dep:zbus_systemd", "dep:tracing-journald"]
-logind = ["dep:logind-zbus"]
+logind = ["dep:cosmic-login1-zbus"]
 default = ["logind", "systemd"]
 autostart = ["dep:shell-words", "dep:dirs", "dep:freedesktop-desktop-entry"]
 
 # WMDE: redirect standard D-Bus binding crates to the local wmde-dbus-settings-bindings
 # fork (source-purity; these bind standard freedesktop/system services, identical to pop-os).
 [patch."https://github.com/pop-os/dbus-settings-bindings"]
-cosmic-dbus-a11y = { path = "../wmde-dbus-settings-bindings/a11y" }
+a11y-zbus = { path = "../wmde-dbus-settings-bindings/a11y" }
+cosmic-login1-zbus = { path = "../wmde-dbus-settings-bindings/login1" }
+
+# WMDE: the compositor IPC crate comes from our own wmde-comp fork, so the session and the
+# compositor always agree on the socket hand-over (COSMIC_SESSION_SOCK).
+[patch."https://github.com/pop-os/cosmic-comp"]
+cosmic-comp-ipc = { path = "../wmde-comp/cosmic-comp-ipc" }
 
 # WMDE: release profile shared by every fork of the stack.
 #  - panic = "abort" drops .eh_frame and .gcc_except_table; catch_unwind stops catching,
