@@ -76,7 +76,14 @@ if command -v systemctl >/dev/null; then
     # in the user session.
     # WMDE: SSH_AUTH_SOCK only when set - without an agent systemctl prints a warning, and
     # this script's output lands on the VT shown between the greeter and the session.
+    # WMDE: the toolkit and desktop variables exported above go to the user manager too.
+    # Apps started from the panel, the start menu and Files run as transient systemd units
+    # (cosmic-launch), which get the user manager's environment and not this script's; without
+    # them Qt apps lose the qt5ct palette, and GTK, Firefox and Java fall back to X11 defaults.
+    # Every name here is set by this script, so none of them makes systemctl warn.
     systemctl --user import-environment XDG_SESSION_TYPE XDG_CURRENT_DESKTOP DCONF_PROFILE \
+        XDG_SESSION_DESKTOP QT_QPA_PLATFORMTHEME QT_QPA_PLATFORM QT_AUTO_SCREEN_SCALE_FACTOR \
+        QT_ENABLE_HIGHDPI_SCALING GDK_BACKEND MOZ_ENABLE_WAYLAND _JAVA_AWT_WM_NONREPARENTING \
         ${SSH_AUTH_SOCK:+SSH_AUTH_SOCK}
 
     # For environment variables already imported into the user's
