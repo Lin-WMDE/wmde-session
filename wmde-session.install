@@ -2,17 +2,10 @@
 # avahi-daemon. Enable it as a desktop-level policy so a clean install populates the
 # network neighbourhood out of the box. `--now` starts it immediately on a live system;
 # in a chroot/image build (no running systemd) the `|| true` keeps the transaction clean.
+# Only on install: an upgrade must not turn back on an avahi the administrator disabled.
 
-_enable_avahi() {
+post_install() {
     systemctl enable --now avahi-daemon.service &>/dev/null \
         || systemctl enable avahi-daemon.service &>/dev/null \
         || true
-}
-
-post_install() {
-    _enable_avahi
-}
-
-post_upgrade() {
-    _enable_avahi
 }
