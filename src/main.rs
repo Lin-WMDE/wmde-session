@@ -104,8 +104,13 @@ async fn main() -> Result<()> {
 			Ok(Status::Restarted) => {
 				info!("Restarting");
 			}
+			// WMDE: what fails here is session setup (the compositor, the settings or
+			// notifications daemon, signal handlers), and a retry fails the same way at
+			// once, in a loop with no end. Ending the session hands the screen back to
+			// the login manager instead.
 			Err(error) => {
-				error!("Restarting after error: {:?}", error);
+				error!("Exiting after error: {:?}", error);
+				return Err(error);
 			}
 		};
 		// Drain the session channel.
