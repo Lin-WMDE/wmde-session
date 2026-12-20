@@ -46,6 +46,11 @@ const AUTOSTART_DIR: &str = "autostart";
 #[cfg(feature = "autostart")]
 const ENVIRONMENT_NAME: &str = "WMDE";
 
+// WMDE: the notification daemon and the panel are started as a pair, and each restarts the
+// other; their names are spans and executables at once.
+const NOTIFICATIONS: &str = "wmde-notifications";
+const PANEL: &str = "wmde-panel";
+
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<()> {
 	if let Some(arg) = env::args().nth(1)
@@ -290,20 +295,20 @@ async fn start(
 	let panel_key = Arc::new(Mutex::new(None));
 	let notif_key = Arc::new(Mutex::new(None));
 
-	let notifications_span = info_span!(parent: None, "wmde-notifications");
-	let panel_span = info_span!(parent: None, "wmde-panel");
+	let notifications_span = info_span!(parent: None, NOTIFICATIONS);
+	let panel_span = info_span!(parent: None, PANEL);
 
 	let mut guard = notif_key.lock().await;
 	*guard = Some(
 		process_manager
 			.start(notifications_process(
 				notifications_span.clone(),
-				"wmde-notifications",
+				NOTIFICATIONS,
 				notif_key.clone(),
 				daemon_env_vars.clone(),
 				daemon_notifications_fd,
 				panel_span.clone(),
-				"wmde-panel",
+				PANEL,
 				panel_key.clone(),
 				panel_env_vars.clone(),
 			))
@@ -317,12 +322,12 @@ async fn start(
 		process_manager
 			.start(notifications_process(
 				panel_span,
-				"wmde-panel",
+				PANEL,
 				panel_key.clone(),
 				panel_env_vars,
 				panel_notifications_fd,
 				notifications_span,
-				"wmde-notifications",
+				NOTIFICATIONS,
 				notif_key,
 				daemon_env_vars,
 			))
