@@ -158,6 +158,72 @@ image/vnd.djvu=org.gnome.Evince.desktop
 application/x-cbr=org.gnome.Evince.desktop
 application/x-cbz=org.gnome.Evince.desktop
 application/x-cb7=org.gnome.Evince.desktop
+# Video and music go to VLC, which the wmde-desktop metapackage installs: the audio and
+# video types its desktop entry declares, then the containers and the playlists registered
+# as application/*. Names are the canonical shared-mime-info ones (video/x-matroska is
+# video/matroska, audio/x-wav is audio/vnd.wave, audio/opus is audio/x-opus+ogg); names
+# shared-mime-info does not know get no key. MIDI and tracker music (audio/midi, x-mod,
+# x-it, x-s3m, x-xm) are left out: the plugins that play them are not installed by default.
+# Disc images are not VLC's either.
+audio/AMR=vlc.desktop
+audio/AMR-WB=vlc.desktop
+audio/aac=vlc.desktop
+audio/ac3=vlc.desktop
+audio/basic=vlc.desktop
+audio/flac=vlc.desktop
+audio/matroska=vlc.desktop
+audio/mp2=vlc.desktop
+audio/mp4=vlc.desktop
+audio/mpeg=vlc.desktop
+audio/ogg=vlc.desktop
+audio/vnd.dts=vlc.desktop
+audio/vnd.dts.hd=vlc.desktop
+audio/vnd.rn-realaudio=vlc.desktop
+audio/vnd.wave=vlc.desktop
+audio/webm=vlc.desktop
+audio/x-adpcm=vlc.desktop
+audio/x-aiff=vlc.desktop
+audio/x-ape=vlc.desktop
+audio/x-gsm=vlc.desktop
+audio/x-ms-wma=vlc.desktop
+audio/x-musepack=vlc.desktop
+audio/x-opus+ogg=vlc.desktop
+audio/x-speex=vlc.desktop
+audio/x-tta=vlc.desktop
+audio/x-vorbis+ogg=vlc.desktop
+audio/x-wavpack=vlc.desktop
+application/x-shorten=vlc.desktop
+video/3gpp=vlc.desktop
+video/3gpp2=vlc.desktop
+video/dv=vlc.desktop
+video/matroska=vlc.desktop
+video/mp2t=vlc.desktop
+video/mp4=vlc.desktop
+video/mpeg=vlc.desktop
+video/ogg=vlc.desktop
+video/quicktime=vlc.desktop
+video/vnd.avi=vlc.desktop
+video/vnd.rn-realvideo=vlc.desktop
+video/webm=vlc.desktop
+video/x-anim=vlc.desktop
+video/x-flic=vlc.desktop
+video/x-flv=vlc.desktop
+video/x-ms-wmv=vlc.desktop
+video/x-nsv=vlc.desktop
+video/x-ogm+ogg=vlc.desktop
+video/x-theora+ogg=vlc.desktop
+application/mxf=vlc.desktop
+application/ogg=vlc.desktop
+application/vnd.ms-asf=vlc.desktop
+application/vnd.rn-realmedia=vlc.desktop
+application/x-matroska=vlc.desktop
+audio/x-mpegurl=vlc.desktop
+application/vnd.apple.mpegurl=vlc.desktop
+video/vnd.mpegurl=vlc.desktop
+audio/x-scpls=vlc.desktop
+audio/x-ms-asx=vlc.desktop
+application/xspf+xml=vlc.desktop
+application/vnd.ms-wpl=vlc.desktop
 application/gzip=fun.wmde.Archiver.desktop
 application/vnd.ms-cab-compressed=fun.wmde.Archiver.desktop
 application/vnd.rar=fun.wmde.Archiver.desktop
