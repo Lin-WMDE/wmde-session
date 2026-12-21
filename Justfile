@@ -8,6 +8,7 @@ bindir := usrdir / 'bin'
 systemddir := usrdir / 'lib' / 'systemd' / 'user'
 sessiondir := usrdir / 'share' / 'wayland-sessions'
 applicationdir := usrdir / 'share' / 'applications'
+terminalsdir := usrdir / 'share' / 'xdg-terminal-exec'
 
 default: build-release
 
@@ -46,6 +47,9 @@ install:
 
     # mimeapps
     install -Dm0644 data/wmde-mimeapps.list {{ applicationdir }}/wmde-mimeapps.list
+
+    # default terminal
+    install -Dm0644 data/wmde-xdg-terminals.list {{ terminalsdir }}/wmde-xdg-terminals.list
 
     # dconf profile
     install -Dm644 data/dconf/profile/wmde {{ rootdir }}/{{ wmde_dconf_profile }}

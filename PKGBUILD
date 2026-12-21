@@ -3,9 +3,10 @@
 #
 # Builds our fork Lin-WMDE/wmde-session (branch wmde). Standalone WMDE component:
 # ships the wmde-session binary, start-wmde, the wmde-session[-pre] systemd target,
-# the wayland-session entry (wmde.desktop, DesktopNames=WMDE), wmde-mimeapps.list and
-# the dconf `wmde` profile. Own D-Bus name fun.wmde.Session. SOLE owner of the session
-# files (wmde-comp installs none of them), so NO conflicts/replaces cosmic-session.
+# the wayland-session entry (wmde.desktop, DesktopNames=WMDE), wmde-mimeapps.list,
+# wmde-xdg-terminals.list and the dconf `wmde` profile. Own D-Bus name fun.wmde.Session.
+# SOLE owner of the session files (wmde-comp installs none of them), so NO
+# conflicts/replaces cosmic-session.
 pkgname=wmde-session
 pkgver=1.2.0
 pkgrel=2
@@ -76,7 +77,8 @@ build() {
 package() {
   cd "$srcdir/$pkgname"
   # installs the wmde-session binary, start-wmde, the wmde-session systemd target, the
-  # wayland session .desktop (wmde.desktop), wmde-mimeapps.list and the dconf wmde profile.
+  # wayland session .desktop (wmde.desktop), wmde-mimeapps.list, wmde-xdg-terminals.list and
+  # the dconf wmde profile.
   just rootdir="$pkgdir" prefix=/usr install
   install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

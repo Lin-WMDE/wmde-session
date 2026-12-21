@@ -1,0 +1,4 @@
+# The terminal xdg-terminal-exec starts in a WMDE session, and through it GLib for desktop
+# entries with Terminal=true. The user's choice, ~/.config/wmde-xdg-terminals.list, and the
+# administrator's lists in /etc/xdg are read before this one.
+fun.wmde.term.desktop
