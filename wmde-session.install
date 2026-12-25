@@ -9,9 +9,27 @@
 # into a hosts line that has no mdns module yet. On install that is always done; on
 # upgrade only once, coming from a version older than the one that brought it, so an
 # administrator who took it out again keeps it out.
+#
+# Removal undoes only what this package did. Each change is recorded when it is made: an
+# avahi that was on before, or a hosts line that had mdns, belongs to the user.
 
 # First wmde-session version that edits /etc/nsswitch.conf.
 _wmde_mdns_since=1.12.1.4
+
+# First wmde-session version that records its changes.
+_wmde_records_since=1.12.5.1
+
+# Units this package has switched on, one per line, and the mark that it edited the hosts line.
+_wmde_units=/var/lib/wmde/wmde-session.units
+_wmde_hosts_edited=/var/lib/wmde/wmde-session.nsswitch
+
+_wmde_enable_avahi() {
+    systemctl is-enabled avahi-daemon.service &>/dev/null && return 0
+    systemctl enable --now avahi-daemon.service &>/dev/null \
+        || systemctl enable avahi-daemon.service &>/dev/null \
+        || return 0
+    mkdir -p "${_wmde_units%/*}" && echo avahi-daemon.service >"$_wmde_units"
+}
 
 _wmde_enable_mdns() {
     local conf=/etc/nsswitch.conf
@@ -21,12 +39,18 @@ _wmde_enable_mdns() {
     sed -E -i --follow-symlinks \
         '/^[[:space:]]*hosts:/s/([[:space:]:])(resolve|dns)([[:space:]]|$)/\1mdns_minimal [NOTFOUND=return] \2\3/' \
         "$conf"
+    _wmde_mark_hosts
+}
+
+# Marks the hosts line as edited here, if it holds the exact text this package puts in.
+_wmde_mark_hosts() {
+    grep -Eq '^[[:space:]]*hosts:.*mdns_minimal \[NOTFOUND=return\] (resolve|dns)([[:space:]]|$)' \
+        /etc/nsswitch.conf 2>/dev/null || return 0
+    mkdir -p "${_wmde_hosts_edited%/*}" && : >"$_wmde_hosts_edited"
 }
 
 post_install() {
-    systemctl enable --now avahi-daemon.service &>/dev/null \
-        || systemctl enable avahi-daemon.service &>/dev/null \
-        || true
+    _wmde_enable_avahi
     _wmde_enable_mdns
 }
 
@@ -34,4 +58,28 @@ post_upgrade() {
     if [ "$(vercmp "$2" "$_wmde_mdns_since")" -lt 0 ]; then
         _wmde_enable_mdns
     fi
+    # Older versions kept no record. nss-mdns that came in as a dependency came with this
+    # package, nothing else needs it, so the module in the hosts line is ours. avahi cannot
+    # be told apart that way, cups and others bring it in as well: it stays as it is.
+    if [ "$(vercmp "$2" "$_wmde_records_since")" -lt 0 ] && pacman -Qdq nss-mdns &>/dev/null; then
+        _wmde_mark_hosts
+    fi
+}
+
+# Before the files go, while the unit is still there to be disabled. The daemon itself is
+# left running until the next boot: another program may be using it.
+pre_remove() {
+    local unit
+    if [ -f "$_wmde_units" ]; then
+        while read -r unit; do
+            systemctl disable "$unit" &>/dev/null || true
+        done <"$_wmde_units"
+    fi
+    if [ -f "$_wmde_hosts_edited" ] && [ -f /etc/nsswitch.conf ]; then
+        sed -E -i --follow-symlinks \
+            '/^[[:space:]]*hosts:/s/mdns_minimal \[NOTFOUND=return\] (resolve|dns)([[:space:]]|$)/\1\2/' \
+            /etc/nsswitch.conf
+    fi
+    rm -f "$_wmde_units" "$_wmde_hosts_edited"
+    rmdir --ignore-fail-on-non-empty "${_wmde_units%/*}" 2>/dev/null || true
 }
